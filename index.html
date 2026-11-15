@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SellGenius AI</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1120;
+  color: white;
+}
+header {
+  background: #111c32;
+  padding: 20px;
+  text-align: center;
+  font-size: 25px;
+  color: #38bdf8;
+  font-weight: bold;
+}
+.container {
+  padding: 20px;
+}
+.card {
+  background: #17243b;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+h2 {
+  color: #38bdf8;
+}
+input, textarea, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: none;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  background: #0284c7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  margin: 8px 0;
+  font-size: 16px;
+}
+.result {
+  background: #0b1120;
+  padding: 15px;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>🚀 SellGenius AI</header>
+
+<div class="container">
+
+<h2>Welcome to SellGenius</h2>
+<p>Your smart selling assistant.</p>
+
+<div class="card">
+<h3>📢 Advertisement Generator</h3>
+<input id="product" placeholder="Product name">
+<textarea id="details" placeholder="Describe your product"></textarea>
+<button onclick="generate('ad')">Generate Advertisement</button>
+<div id="adResult" class="result"></div>
+<button onclick="copyText('adResult')">Copy Advertisement</button>
+</div>
+
+<div class="card">
+<h3>💬 WhatsApp Sales Message</h3>
+<input id="waProduct" placeholder="Product name">
+<textarea id="waDetails" placeholder="Product benefits"></textarea>
+<button onclick="generate('wa')">Generate WhatsApp Message</button>
+<div id="waResult" class="result"></div>
+<button onclick="copyText('waResult')">Copy Message</button>
+</div>
+
+<div class="card">
+<h3>📝 Product Description</h3>
+<input id="descProduct" placeholder="Product name">
+<textarea id="descDetails" placeholder="Product features"></textarea>
+<button onclick="generate('desc')">Generate Description</button>
+<div id="descResult" class="result"></div>
+<button onclick="copyText('descResult')">Copy Description</button>
+</div>
+
+<div class="card">
+<h3>📱 Social Media Caption</h3>
+<input id="socialProduct" placeholder="Product name">
+<textarea id="socialDetails" placeholder="Describe your product"></textarea>
+<button onclick="generate('social')">Generate Caption</button>
+<div id="socialResult" class="result"></div>
+<button onclick="copyText('socialResult')">Copy Caption</button>
+</div>
+
+</div>
+
+<script>
+function generate(type) {
+  let product, details, output;
+
+  if(type === "ad") {
+    product = document.getElementById("product").value;
+    details = document.getElementById("details").value;
+    output = "adResult";
+  }
+
+  if(type === "wa") {
+    product = document.getElementById("waProduct").value;
+    details = document.getElementById("waDetails").value;
+    output = "waResult";
+  }
+
+  if(type === "desc") {
+    product = document.getElementById("descProduct").value;
+    details = document.getElementById("descDetails").value;
+    output = "descResult";
+  }
+
+  if(type === "social") {
+    product = document.getElementById("socialProduct").value;
+    details = document.getElementById("socialDetails").value;
+    output = "socialResult";
+  }
+
+  if(!product || !details) {
+    alert("Please enter product name and details.");
+    return;
+  }
+
+  let text = "";
+
+  if(type === "ad") {
+    text = "🔥 " + product + " 🔥\n\n" + details +
+    "\n\nOrder yours today!";
+  }
+
+  if(type === "wa") {
+    text = "Hello dear customer! 👋\n\n" +
+    "Check out our " + product + "!\n\n" +
+    details + "\n\n" +
+    "Interested? Send us a message today! ❤️";
+  }
+
+  if(type === "desc") {
+    text = product + "\n\n" + details +
+    "\n\nA great choice for anyone looking for quality and value.";
+  }
+
+  if(type === "social") {
+    text = "✨ " + product + " ✨\n\n" +
+    details + "\n\n" +
+    "Get yours today! 🔥\n\n" +
+    "#Shopping #Quality #Sale";
+  }
+
+  document.getElementById(output).innerText = text;
+}
+
+function copyText(id) {
+  let text = document.getElementById(id).innerText;
+
+  if(!text) {
+    alert("Generate content first.");
+    return;
+  }
+
+  navigator.clipboard.writeText(text)
+    .then(() => alert("Copied successfully!"))
+    .catch(() => alert("Please select and copy the text manually."));
+}
+</script>
+
+</body>
+</html>
