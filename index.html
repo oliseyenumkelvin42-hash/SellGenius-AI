@@ -141,8 +141,8 @@ function orderOnWhatsApp() {
   }
 
   const product = document.getElementById("product").value;
-const message = encodeURIComponent("Hello, I'm interested in buying " + product + ". Is it available?"); "?text=" + message, "_blank");
-}
+const message = encodeURIComponent("Hello, I'm interested in buying " + product + ". Is it available?");
+window.open("https://wa.me/" + phone + "?text=" + message, "_blank");
 </script>
 
 </body>
