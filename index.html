@@ -109,7 +109,10 @@ color:#94a3b8;
 <input id="descProduct" placeholder="Product name">
 <textarea id="descDetails" placeholder="Enter product features"></textarea>
 <button onclick="generate('desc')">Generate Description</button>
-<div id="descResult" class="result"></div>
+<div id="descResult"
+<button onclick="copyText('desc-result')">
+📋 Copy Description
+</button> class="result"></div>
 <button onclick="copyText('descResult')">Copy Description</button>
 </div>
 
@@ -200,6 +203,14 @@ alert("Please select and copy the text manually.");
 }
 }
 </script>
-
+<script>
+function copyText() {
+  const text =  document.getElementById(id);
+  if (text) {
+    navigator.clipboard.writeText(text.innerText);
+    alert("Copied successfully!");
+  }
+}
+</script>
 </body>
 </html>
