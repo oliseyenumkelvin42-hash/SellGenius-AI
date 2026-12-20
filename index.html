@@ -205,10 +205,25 @@ alert("Please select and copy the text manually.");
 </script>
 <script>
 function copyText() {
-  const text =  document.getElementById(id);
-  if (text) {
-    navigator.clipboard.writeText(text.innerText);
+  const text =  <script>
+async function copyText(id) {
+  const element = document.getElementById(id);
+
+  if (!element) {
+    alert("Text not found!");
+    return;
+  }
+
+  const text = element.innerText;
+
+  try {
+    await navigator.clipboard.writeText(text);
     alert("Copied successfully!");
+  } catch (error) {
+    alert("Copy failed. Please try again.");
+  }
+}
+</script>
   }
 }
 </script>
