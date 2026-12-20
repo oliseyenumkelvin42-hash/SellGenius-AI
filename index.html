@@ -113,7 +113,40 @@ color:#94a3b8;
 </style>
 </head>
 
-<body>
+<body> 
+  </script>
+
+<div class="result">
+  <h2>Business Contact</h2>
+
+  <label>Business Name</label>
+  <input id="businessName" type="text" placeholder="Enter your business name">
+
+  <label>WhatsApp Number</label>
+  <input id="businessPhone" type="tel" placeholder="2348012345678">
+
+  <button onclick="orderOnWhatsApp()">
+    Order on WhatsApp
+  </button>
+</div>
+
+<script>
+function orderOnWhatsApp() {
+  const name = document.getElementById("businessName").value;
+  const phone = document.getElementById("businessPhone").value.replace(/\D/g, "");
+
+  if (!name || !phone) {
+    alert("Please enter your business name and WhatsApp number.");
+    return;
+  }
+
+  const message = encodeURIComponent("Hello, I'm interested in your products.");
+  window.open("https://wa.me/" + phone + "?text=" + message, "_blank");
+}
+</script>
+
+</body>
+</html>
 
 <header>🚀 SellGenius AI</header>
 
