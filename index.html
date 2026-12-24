@@ -5,79 +5,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SellGenius AI</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#0f172a,#312e81);
- color:white;
-}
-header{
- background:#111c32;
- padding:22px 12px;
- text-align:center;
- color:#a78bfa;
- font-size:26px;
- font-weight:bold;
-}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#0f172a,#312e81);color:white}
+header{background:#111c32;padding:22px 12px;text-align:center;color:#a78bfa;font-size:26px;font-weight:bold}
 .container{max-width:750px;margin:auto;padding:16px}
 .hero{text-align:center;padding:22px 8px}
-.hero h1{color:#a78bfa}
-.card{
- background:#17243b;
- padding:20px;
- border-radius:15px;
- margin-bottom:20px;
-}
-h2,h3{color:#a78bfa}
-input,textarea{
- width:100%;
- padding:14px;
- margin:9px 0;
- border:1px solid #475569;
- border-radius:8px;
- font-size:16px;
- background:#0b1120;
- color:white;
-}
+.hero h1,h2,h3{color:#a78bfa}
+.card{background:#17243b;padding:20px;border-radius:15px;margin-bottom:20px}
+input,textarea{width:100%;padding:14px;margin:9px 0;border:1px solid #475569;border-radius:8px;font-size:16px;background:#0b1120;color:white}
 textarea{min-height:100px;resize:vertical}
-button{
- width:100%;
- padding:14px;
- background:linear-gradient(90deg,#7c3aed,#2563eb);
- color:white;
- border:0;
- border-radius:9px;
- font-size:16px;
- font-weight:bold;
- margin-top:10px;
- cursor:pointer;
-}
+button{width:100%;padding:14px;background:linear-gradient(90deg,#7c3aed,#2563eb);color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold;margin-top:10px;cursor:pointer}
 button:disabled{opacity:.5}
 .secondary{background:#334155}
-.result{
- background:#0b1120;
- padding:15px;
- border-radius:8px;
- margin-top:12px;
- white-space:pre-wrap;
- line-height:1.6;
- min-height:35px;
- overflow-wrap:anywhere;
-}
+.result{background:#0b1120;padding:15px;border-radius:8px;margin-top:12px;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
 .small{font-size:13px;color:#cbd5e1}
-.hidden{display:none}
-.status{padding:10px;border-radius:8px;background:#26334c;margin:10px 0}
+.hidden{display:none!important}
+.status{padding:12px;border-radius:8px;background:#26334c;margin:10px 0;overflow-wrap:anywhere}
+.error{color:#fecaca;background:#581c2b}
+.success{color:#bbf7d0;background:#14532d}
+.plan{border:1px solid #64748b;border-radius:12px;padding:16px;margin-top:15px}
+.price{font-size:27px;font-weight:bold;color:#a78bfa}
 footer{text-align:center;padding:25px;color:#cbd5e1}
 </style>
 </head>
 
 <body>
-
 <header>🚀 SellGenius AI</header>
 
 <div class="container">
@@ -88,25 +43,36 @@ footer{text-align:center;padding:25px;color:#cbd5e1}
 <p>Create advertisements, WhatsApp sales messages and marketing content for your business.</p>
 </div>
 
-<!-- ACCOUNT -->
-<div class="card">
-<h2>👤 Your Account</h2>
-<div id="accountStatus" class="status">Checking account...</div>
+<!-- ACCOUNT PAGE: SHOWN FIRST -->
+<div class="card" id="accountCard">
+<h2>👤 Your SellGenius Account</h2>
+
+<div id="connectionStatus" class="status">
+Connecting to your account system...
+</div>
 
 <div id="authForms">
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-
-<button onclick="signUp()">Create Account</button>
-<button onclick="signIn()">Login</button>
+<p class="small">Create your free account or log in to access your selling tools.</p>
+<input id="email" type="email" placeholder="Email address" autocomplete="email">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)" autocomplete="current-password">
+<button id="signupButton" onclick="signUp()">Create Account</button>
+<button id="loginButton" onclick="signIn()">Login</button>
 <button class="secondary" onclick="resetPassword()">Forgot Password?</button>
 </div>
 
-<button id="logoutButton" class="secondary hidden" onclick="signOut()">Logout</button>
-<div id="authMessage" class="small"></div>
+<div id="loggedInArea" class="hidden">
+<p id="loggedInEmail"></p>
+<div class="status success">You are logged in successfully.</div>
+<button onclick="openTools()">Continue to SellGenius AI</button>
+<button class="secondary" onclick="signOut()">Logout</button>
 </div>
 
-<!-- ADVERTISEMENT -->
+<div id="authMessage" class="status hidden"></div>
+</div>
+
+<!-- ALL SELLING TOOLS HIDDEN UNTIL LOGIN -->
+<div id="sellingTools" class="hidden">
+
 <div class="card">
 <h2>📢 Advertisement Generator</h2>
 <input id="product" placeholder="Product name">
@@ -116,7 +82,6 @@ footer{text-align:center;padding:25px;color:#cbd5e1}
 <button class="secondary" onclick="copyText('adResult')">Copy Advertisement</button>
 </div>
 
-<!-- WHATSAPP -->
 <div class="card">
 <h2>💬 WhatsApp Sales Message</h2>
 <input id="waProduct" placeholder="Product name">
@@ -126,7 +91,6 @@ footer{text-align:center;padding:25px;color:#cbd5e1}
 <button class="secondary" onclick="copyText('waResult')">Copy Message</button>
 </div>
 
-<!-- DESCRIPTION -->
 <div class="card">
 <h2>📝 Product Description</h2>
 <input id="descProduct" placeholder="Product name">
@@ -136,7 +100,6 @@ footer{text-align:center;padding:25px;color:#cbd5e1}
 <button class="secondary" onclick="copyText('descResult')">Copy Description</button>
 </div>
 
-<!-- SOCIAL -->
 <div class="card">
 <h2>📱 Social Media Caption</h2>
 <input id="socialProduct" placeholder="Product name">
@@ -144,33 +107,59 @@ footer{text-align:center;padding:25px;color:#cbd5e1}
 <button onclick="generateSocial()">Generate Caption</button>
 <div id="socialResult" class="result"></div>
 <button class="secondary" onclick="copyText('socialResult')">Copy Caption</button>
-<p class="small">Social captions are generated using the built-in caption template.</p>
 </div>
 
-<!-- PREMIUM -->
+<!-- TWO MONTHLY PLANS -->
 <div class="card">
 <h2>⭐ SellGenius AI Premium</h2>
-<h3>₦2,500 / month</h3>
-<p>Upgrade your business marketing experience with SellGenius AI Premium.</p>
-<div id="premiumStatus" class="status">Sign in to manage Premium.</div>
-<button onclick="subscribe()">Subscribe to Premium</button>
-<button class="secondary" onclick="cancelSubscription()">Cancel Subscription</button>
-<p class="small">Payments are processed securely by Paystack. Cancellation requests stop future renewals; access may continue until the paid period ends.</p>
+<p>Choose the monthly plan that suits your business.</p>
+
+<div class="plan">
+<h3>Starter Premium</h3>
+<div class="price">₦2,500 <span class="small">/ month</span></div>
+<ul>
+<li>AI advertisements</li>
+<li>WhatsApp sales messages</li>
+<li>Product descriptions</li>
+<li>Social media captions</li>
+<li>Standard AI usage limits</li>
+</ul>
+<button onclick="subscribe('PLN_10fzs91li8kkk9e')">Subscribe to Starter — ₦2,500</button>
 </div>
 
-<!-- BUSINESS CONTACT -->
+<div class="plan">
+<h3>Business Premium</h3>
+<div class="price">₦5,000 <span class="small">/ month</span></div>
+<ul>
+<li>Everything in Starter Premium</li>
+<li>Higher AI usage limits</li>
+<li>More advertisement variations</li>
+<li>Longer marketing content</li>
+<li>Additional business marketing features</li>
+</ul>
+<button onclick="subscribe('PLN_8er2tbqstccostc')">Subscribe to Business — ₦5,000</button>
+</div>
+
+<div id="premiumStatus" class="status">
+Choose a plan to subscribe.
+</div>
+
+<button class="secondary" onclick="cancelSubscription()">Cancel Subscription</button>
+<p class="small">Payments are processed securely by Paystack. Subscription cancellation and access depend on successful server-side processing.</p>
+</div>
+
 <div class="card">
 <h2>📞 Business Contact</h2>
 <label>Business Name</label>
 <input id="businessName" placeholder="Enter your business name">
-
 <label>WhatsApp Number</label>
 <input id="businessPhone" type="tel" placeholder="2348012345678">
-
 <button onclick="orderOnWhatsApp()">Order on WhatsApp</button>
 <p class="small">Enter your number with country code, without the + sign.</p>
 </div>
 
+<button class="secondary" onclick="signOut()">Logout of SellGenius AI</button>
+</div>
 </div>
 
 <footer>
@@ -179,338 +168,317 @@ footer{text-align:center;padding:25px;color:#cbd5e1}
 </footer>
 
 <script>
+"use strict";
+
 const SUPABASE_URL = "https://vwilpvfqdefvufcmhkss.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VGjOVfzVibtDSIGS6F0JJg_dP8RN94I";
+const WORKER_URL = "https://kelvin-sellgenius.oliseyenumkelvin42.workers.dev";
 
-const WORKER_URL =
-"https://kelvin-sellgenius.oliseyenumkelvin42.workers.dev";
+const PLAN_2500 = "PLN_10fzs91li8kkk9e";
+const PLAN_5000 = "PLN_8er2tbqstccostc";
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
+let supabaseClient = null;
 let currentSession = null;
+let authReady = false;
 
-function message(id, text) {
-  document.getElementById(id).textContent = text;
+function showMessage(id,text,type){
+ const el=document.getElementById(id);
+ if(!el)return;
+ el.textContent=text;
+ el.classList.remove("hidden","error","success");
+ if(type)el.classList.add(type);
 }
 
-async function refreshAccount() {
-  const {data, error} = await supabase.auth.getSession();
-
-  if (error) {
-    message("accountStatus", "Unable to check account.");
-    return;
-  }
-
-  currentSession = data.session;
-
-  if (currentSession) {
-    message(
-      "accountStatus",
-      "Signed in as " + currentSession.user.email
-    );
-    document.getElementById("authForms").classList.add("hidden");
-    document.getElementById("logoutButton").classList.remove("hidden");
-  } else {
-    message("accountStatus", "You are not signed in.");
-    document.getElementById("authForms").classList.remove("hidden");
-    document.getElementById("logoutButton").classList.add("hidden");
-  }
+function setAuthButtons(disabled){
+ document.getElementById("signupButton").disabled=disabled;
+ document.getElementById("loginButton").disabled=disabled;
 }
 
-async function signUp() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+function lockTools(){
+ document.getElementById("sellingTools").classList.add("hidden");
+}
 
-  if (!email || password.length < 6) {
-    message("authMessage", "Enter an email and a password of at least 6 characters.");
-    return;
-  }
+function openTools(){
+ if(!currentSession){
+  showMessage("authMessage","Please log in first.","error");
+  return;
+ }
+ document.getElementById("sellingTools").classList.remove("hidden");
+ document.getElementById("sellingTools").scrollIntoView({behavior:"smooth"});
+}
 
-  const {data, error} = await supabase.auth.signUp({
-    email,
-    password
+function updateAccount(session){
+ currentSession=session;
+ if(session){
+  document.getElementById("authForms").classList.add("hidden");
+  document.getElementById("loggedInArea").classList.remove("hidden");
+  document.getElementById("loggedInEmail").textContent="Signed in as: "+session.user.email;
+  showMessage("connectionStatus","Connected successfully. You are signed in.","success");
+ }else{
+  document.getElementById("authForms").classList.remove("hidden");
+  document.getElementById("loggedInArea").classList.add("hidden");
+  lockTools();
+  showMessage("connectionStatus","Please create an account or log in.","");
+ }
+}
+
+async function initializeApp(){
+ try{
+  if(!window.supabase||!window.supabase.createClient)
+   throw new Error("Supabase did not load. Check your internet connection and refresh.");
+
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+
+  authReady=true;
+  updateAccount(data.session);
+
+  supabaseClient.auth.onAuthStateChange((event,session)=>{
+   updateAccount(session);
   });
 
-  if (error) {
-    message("authMessage", error.message);
-    return;
-  }
-
-  if (data.session) {
-    currentSession = data.session;
-    await refreshAccount();
-    message("authMessage", "Your account has been created.");
-  } else {
-    message("authMessage", "Account created. Check your email to verify your account, then log in.");
-  }
+  await verifyReturnedPayment();
+ }catch(error){
+  showMessage("connectionStatus","Account connection failed: "+error.message,"error");
+  setAuthButtons(true);
+ }
 }
 
-async function signIn() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+async function signUp(){
+ if(!supabaseClient||!authReady){
+  showMessage("authMessage","Account system is not ready. Refresh and try again.","error");
+  return;
+ }
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
 
-  if (!email || !password) {
-    message("authMessage", "Enter your email and password.");
-    return;
+ if(!email||!email.includes("@")){
+  showMessage("authMessage","Enter a valid email address.","error");return;
+ }
+ if(password.length<6){
+  showMessage("authMessage","Password must contain at least 6 characters.","error");return;
+ }
+
+ setAuthButtons(true);
+ showMessage("authMessage","Creating your account...","");
+ try{
+  const {data,error}=await supabaseClient.auth.signUp({
+   email,password,
+   options:{emailRedirectTo:window.location.origin+window.location.pathname}
+  });
+  if(error)throw error;
+
+  if(data.session){
+   updateAccount(data.session);
+   showMessage("authMessage","Account created successfully. Welcome!","success");
+  }else{
+   showMessage("authMessage","Account created. Check your email to verify your account before logging in.","success");
   }
+ }catch(error){
+  showMessage("authMessage","Sign-up failed: "+error.message,"error");
+ }finally{
+  setAuthButtons(false);
+ }
+}
 
-  const {data, error} = await supabase.auth.signInWithPassword({
-    email,
-    password
+async function signIn(){
+ if(!supabaseClient||!authReady){
+  showMessage("authMessage","Account system is not ready. Refresh and try again.","error");return;
+ }
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password){
+  showMessage("authMessage","Enter your email and password.","error");return;
+ }
+
+ setAuthButtons(true);
+ showMessage("authMessage","Logging in...","");
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  updateAccount(data.session);
+  showMessage("authMessage","Login successful! Welcome back.","success");
+ }catch(error){
+  showMessage("authMessage","Login failed: "+error.message,"error");
+ }finally{
+  setAuthButtons(false);
+ }
+}
+
+async function signOut(){
+ if(!supabaseClient)return;
+ try{
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)throw error;
+  updateAccount(null);
+  showMessage("authMessage","You have logged out successfully.","success");
+ }catch(error){
+  showMessage("authMessage","Logout failed: "+error.message,"error");
+ }
+}
+
+async function resetPassword(){
+ if(!supabaseClient||!authReady){
+  showMessage("authMessage","Account system is not ready. Refresh and try again.","error");return;
+ }
+ const email=document.getElementById("email").value.trim();
+ if(!email||!email.includes("@")){
+  showMessage("authMessage","Enter your email address first.","error");return;
+ }
+ showMessage("authMessage","Sending password reset email...","");
+ try{
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+   redirectTo:window.location.origin+window.location.pathname
+  });
+  if(error)throw error;
+  showMessage("authMessage","Password reset link sent. Check your inbox and spam folder.","success");
+ }catch(error){
+  showMessage("authMessage","Password reset failed: "+error.message,"error");
+ }
+}
+
+async function getToken(){
+ if(!supabaseClient)throw new Error("Account system unavailable.");
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error)throw error;
+ if(!data.session)throw new Error("Please log in first.");
+ currentSession=data.session;
+ return data.session.access_token;
+}
+
+async function workerRequest(path,body){
+ const token=await getToken();
+ const response=await fetch(WORKER_URL+path,{
+  method:"POST",
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+token
+  },
+  body:JSON.stringify(body)
+ });
+ let result;
+ try{result=await response.json();}
+ catch{throw new Error("Server returned an unreadable response.");}
+ if(!response.ok||result.error)throw new Error(result.error||"Server request failed.");
+ return result;
+}
+
+async function generate(type){
+ if(!currentSession){alert("Please log in first.");lockTools();return;}
+
+ let product="",description="",output="";
+ if(type==="ad"){
+  product=document.getElementById("product").value.trim();
+  description=document.getElementById("details").value.trim();
+  output="adResult";
+ }else if(type==="whatsapp"){
+  product=document.getElementById("waProduct").value.trim();
+  description=document.getElementById("waDetails").value.trim();
+  output="waResult";
+ }else if(type==="description"){
+  product=document.getElementById("descProduct").value.trim();
+  description=document.getElementById("descDetails").value.trim();
+  output="descResult";
+ }else return;
+
+ if(!product||!description){alert("Enter your product name and details.");return;}
+ document.getElementById(output).textContent="Generating your content. Please wait...";
+ try{
+  const result=await workerRequest("/api/generate",{product,description,type});
+  document.getElementById(output).textContent=result.content||"No content was returned.";
+ }catch(error){
+  document.getElementById(output).textContent="Error: "+error.message;
+ }
+}
+
+function generateSocial(){
+ if(!currentSession){alert("Please log in first.");return;}
+ const product=document.getElementById("socialProduct").value.trim();
+ const details=document.getElementById("socialDetails").value.trim();
+ if(!product||!details){alert("Enter your product name and details.");return;}
+ document.getElementById("socialResult").textContent=
+  "✨ "+product+" ✨\n\n"+details+
+  "\n\nInterested? Contact us today!\n\n#SellGeniusAI #Shopping #Business #Quality";
+}
+
+async function copyText(id){
+ const text=document.getElementById(id).innerText.trim();
+ if(!text){alert("Generate content first.");return;}
+ try{
+  await navigator.clipboard.writeText(text);
+  alert("Copied successfully!");
+ }catch{
+  alert("Copy failed. Please select and copy manually.");
+ }
+}
+
+function orderOnWhatsApp(){
+ if(!currentSession){alert("Please log in first.");return;}
+ const phone=document.getElementById("businessPhone").value.replace(/\D/g,"");
+ const product=document.getElementById("product").value.trim()||"your product";
+ if(!phone||phone.length<10){alert("Enter a valid WhatsApp number with country code.");return;}
+ const message=encodeURIComponent("Hello, I'm interested in buying "+product+". Is it available?");
+ window.open("https://wa.me/"+phone+"?text="+message,"_blank");
+}
+
+/* CUSTOMER CHOOSES THE PLAN TO PURCHASE */
+async function subscribe(planCode){
+ if(!currentSession){alert("Please log in first.");return;}
+
+ if(planCode!==PLAN_2500&&planCode!==PLAN_5000){
+  alert("Invalid subscription plan.");return;
+ }
+
+ const planName=planCode===PLAN_2500?"Starter Premium — ₦2,500/month":"Business Premium — ₦5,000/month";
+
+ if(!confirm("Continue to Paystack to subscribe to "+planName+"?"))return;
+
+ showMessage("premiumStatus","Connecting to Paystack for "+planName+"...","");
+ try{
+  const result=await workerRequest("/api/initialize-payment",{
+   plan_code:planCode,
+   callback_url:window.location.origin+window.location.pathname
   });
 
-  if (error) {
-    message("authMessage", error.message);
-    return;
-  }
+  if(!result.authorization_url)
+   throw new Error("Paystack payment link was not returned.");
 
-  currentSession = data.session;
-  await refreshAccount();
-  message("authMessage", "Login successful!");
+  window.location.href=result.authorization_url;
+ }catch(error){
+  showMessage("premiumStatus","Payment setup failed: "+error.message,"error");
+  alert(error.message);
+ }
 }
 
-async function signOut() {
-  const {error} = await supabase.auth.signOut();
+async function verifyReturnedPayment(){
+ const params=new URLSearchParams(window.location.search);
+ const reference=params.get("reference");
+ if(!reference||!currentSession)return;
 
-  if (error) {
-    message("authMessage", error.message);
-    return;
-  }
-
-  currentSession = null;
-  await refreshAccount();
-  message("authMessage", "You have logged out.");
-  message("premiumStatus", "Sign in to manage Premium.");
+ showMessage("premiumStatus","Checking your payment...","");
+ try{
+  const result=await workerRequest("/api/verify-payment",{reference});
+  showMessage("premiumStatus",result.message||"Payment verification completed.","success");
+ }catch(error){
+  showMessage("premiumStatus","Payment verification: "+error.message,"error");
+ }
+ window.history.replaceState({},document.title,window.location.pathname);
 }
 
-async function resetPassword() {
-  const email = document.getElementById("email").value.trim();
-
-  if (!email) {
-    message("authMessage", "Enter your email address first.");
-    return;
-  }
-
-  const {error} = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin + window.location.pathname
-  });
-
-  message(
-    "authMessage",
-    error ? error.message : "Password reset link sent. Check your email."
-  );
+async function cancelSubscription(){
+ if(!currentSession){alert("Please log in first.");return;}
+ if(!confirm("Are you sure you want to cancel future Premium renewals?"))return;
+ try{
+  const result=await workerRequest("/api/cancel-subscription",{});
+  showMessage("premiumStatus",result.message||"Cancellation request submitted.","success");
+ }catch(error){
+  showMessage("premiumStatus","Cancellation failed: "+error.message,"error");
+  alert(error.message);
+ }
 }
 
-async function getToken() {
-  const {data, error} = await supabase.auth.getSession();
-
-  if (error || !data.session) {
-    throw new Error("Please sign in first.");
-  }
-
-  currentSession = data.session;
-  return data.session.access_token;
-}
-
-async function workerRequest(path, body) {
-  const token = await getToken();
-
-  const response = await fetch(WORKER_URL + path, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + token
-    },
-    body: JSON.stringify(body)
-  });
-
-  const result = await response.json();
-
-  if (!response.ok || result.error) {
-    throw new Error(result.error || "Request failed.");
-  }
-
-  return result;
-}
-
-async function generate(type) {
-  let product = "";
-  let description = "";
-  let output = "";
-
-  if (type === "ad") {
-    product = document.getElementById("product").value.trim();
-    description = document.getElementById("details").value.trim();
-    output = "adResult";
-  }
-
-  if (type === "whatsapp") {
-    product = document.getElementById("waProduct").value.trim();
-    description = document.getElementById("waDetails").value.trim();
-    output = "waResult";
-  }
-
-  if (type === "description") {
-    product = document.getElementById("descProduct").value.trim();
-    description = document.getElementById("descDetails").value.trim();
-    output = "descResult";
-  }
-
-  if (!product || !description) {
-    alert("Please enter your product name and details.");
-    return;
-  }
-
-  message(output, "Generating your content. Please wait...");
-
-  try {
-    const result = await workerRequest("/api/generate", {
-      product,
-      description,
-      type
-    });
-
-    message(output, result.content || "No content returned.");
-  } catch (error) {
-    message(output, "Error: " + error.message);
-  }
-}
-
-function generateSocial() {
-  const product = document.getElementById("socialProduct").value.trim();
-  const details = document.getElementById("socialDetails").value.trim();
-
-  if (!product || !details) {
-    alert("Please enter your product name and details.");
-    return;
-  }
-
-  const caption =
-    "✨ " + product + " ✨\n\n" +
-    details +
-    "\n\nInterested? Contact us today!\n\n" +
-    "#SellGeniusAI #Shopping #Business #Quality";
-
-  message("socialResult", caption);
-}
-
-async function copyText(id) {
-  const element = document.getElementById(id);
-  const text = element ? element.innerText.trim() : "";
-
-  if (!text) {
-    alert("Generate content first.");
-    return;
-  }
-
-  try {
-    await navigator.clipboard.writeText(text);
-    alert("Copied successfully!");
-  } catch (error) {
-    alert("Copy failed. Please select and copy manually.");
-  }
-}
-
-function orderOnWhatsApp() {
-  const phone = document.getElementById("businessPhone")
-    .value.replace(/\D/g, "");
-
-  const product =
-    document.getElementById("product").value.trim() || "your product";
-
-  if (!phone || phone.length < 10) {
-    alert("Enter a valid WhatsApp number with country code.");
-    return;
-  }
-
-  const text = encodeURIComponent(
-    "Hello, I'm interested in buying " + product + ". Is it available?"
-  );
-
-  window.open(
-    "https://wa.me/" + phone + "?text=" + text,
-    "_blank"
-  );
-}
-
-async function subscribe() {
-  try {
-    const result = await workerRequest(
-      "/api/initialize-payment",
-      {
-        callback_url: window.location.origin + window.location.pathname
-      }
-    );
-
-    if (!result.authorization_url) {
-      throw new Error("Paystack payment link was not returned.");
-    }
-
-    window.location.href = result.authorization_url;
-
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-async function verifyReturnedPayment() {
-  const params = new URLSearchParams(window.location.search);
-  const reference = params.get("reference");
-
-  if (!reference) return;
-
-  message("premiumStatus", "Checking your payment...");
-
-  try {
-    const result = await workerRequest(
-      "/api/verify-payment",
-      {reference}
-    );
-
-    message(
-      "premiumStatus",
-      result.message || "Premium payment recorded."
-    );
-
-  } catch (error) {
-    message("premiumStatus", "Payment verification: " + error.message);
-  }
-
-  window.history.replaceState(
-    {},
-    document.title,
-    window.location.pathname
-  );
-}
-
-async function cancelSubscription() {
-  if (!confirm("Are you sure you want to cancel future Premium renewals?")) {
-    return;
-  }
-
-  try {
-    const result = await workerRequest(
-      "/api/cancel-subscription",
-      {}
-    );
-
-    alert(result.message || "Cancellation request submitted.");
-
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-supabase.auth.onAuthStateChange((event, session) => {
-  currentSession = session;
-  refreshAccount();
-});
-
-refreshAccount().then(verifyReturnedPayment);
+initializeApp();
 </script>
-
 </body>
 </html>
