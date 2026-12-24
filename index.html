@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,147 +6,77 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SellGenius AI</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-  body {
-  background: linear-gradient(135deg, #0f172a, #312e81);
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-h1, h2 {
-  color: #a78bfa;
-  text-align: center;
-}
-
-input, textarea {
-  width: 90%;
-  padding: 14px;
-  margin: 10px 0;
-  border-radius: 10px;
-  border: 1px solid #8b5cf6;
-  background: #1e293b;
-  color: white;
-}
-
-button {
-  background: linear-gradient(90deg, #7c3aed, #2563eb);
-  color: white;
-  padding: 13px 20px;
-  border: none;
-  border-radius: 10px;
-  font-weight: bold;
-  cursor: pointer;
-  margin: 8px 0;
-}
-
-.result {
-  background: #1e293b;
-  padding: 15px;
-  border-radius: 12px;
-  margin: 12px 0;
-}
 *{box-sizing:border-box}
 body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#0b1120;
-color:white;
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#0f172a,#312e81);
+ color:white;
 }
 header{
-background:#111c32;
-padding:25px 15px;
-text-align:center;
-color:#38bdf8;
-font-size:27px;
-font-weight:bold;
+ background:#111c32;
+ padding:22px 12px;
+ text-align:center;
+ color:#a78bfa;
+ font-size:26px;
+ font-weight:bold;
 }
-.container{
-max-width:750px;
-margin:auto;
-padding:20px;
-}
-.hero{
-text-align:center;
-padding:25px 10px;
-}
-.hero h1{color:#38bdf8}
+.container{max-width:750px;margin:auto;padding:16px}
+.hero{text-align:center;padding:22px 8px}
+.hero h1{color:#a78bfa}
 .card{
-background:#17243b;
-padding:20px;
-border-radius:15px;
-margin-bottom:20px;
+ background:#17243b;
+ padding:20px;
+ border-radius:15px;
+ margin-bottom:20px;
 }
-h2,h3{color:#38bdf8}
+h2,h3{color:#a78bfa}
 input,textarea{
-width:100%;
-padding:14px;
-margin:9px 0;
-border:none;
-border-radius:8px;
-font-size:16px;
+ width:100%;
+ padding:14px;
+ margin:9px 0;
+ border:1px solid #475569;
+ border-radius:8px;
+ font-size:16px;
+ background:#0b1120;
+ color:white;
 }
-textarea{min-height:100px}
+textarea{min-height:100px;resize:vertical}
 button{
-width:100%;
-padding:14px;
-background:#0284c7;
-color:white;
-border:none;
-border-radius:8px;
-font-size:16px;
-font-weight:bold;
-margin-top:10px;
+ width:100%;
+ padding:14px;
+ background:linear-gradient(90deg,#7c3aed,#2563eb);
+ color:white;
+ border:0;
+ border-radius:9px;
+ font-size:16px;
+ font-weight:bold;
+ margin-top:10px;
+ cursor:pointer;
 }
-button:active{background:#0369a1}
+button:disabled{opacity:.5}
+.secondary{background:#334155}
 .result{
-background:#0b1120;
-padding:15px;
-border-radius:8px;
-margin-top:15px;
-white-space:pre-wrap;
-line-height:1.6;
+ background:#0b1120;
+ padding:15px;
+ border-radius:8px;
+ margin-top:12px;
+ white-space:pre-wrap;
+ line-height:1.6;
+ min-height:35px;
+ overflow-wrap:anywhere;
 }
-footer{
-text-align:center;
-padding:25px;
-color:#94a3b8;
-}
+.small{font-size:13px;color:#cbd5e1}
+.hidden{display:none}
+.status{padding:10px;border-radius:8px;background:#26334c;margin:10px 0}
+footer{text-align:center;padding:25px;color:#cbd5e1}
 </style>
 </head>
 
-<body> 
-  </script>
-
-<div class="result">
-  <h2>Business Contact</h2>
-
-  <label>Business Name</label>
-  <input id="businessName" type="text" placeholder="Enter your business name">
-
-  <label>WhatsApp Number</label>
-  <input id="businessPhone" type="tel" placeholder="2348012345678">
-
-  <button onclick="orderOnWhatsApp()">
-    Order on WhatsApp
-  </button>
-</div>
-
-<script>
-function orderOnWhatsApp() {
-  const name = document.getElementById("businessName").value;
-  const phone = document.getElementById("businessPhone").value.replace(/\D/g, "");
-
-  if (!name || !phone) {
-    alert("Please enter your business name and WhatsApp number.");
-    return;
-  }
-
-  const product = document.getElementById("product").value;
-const message = encodeURIComponent("Hello, I'm interested in buying " + product + ". Is it available?");
-window.location.href = "https://wa.me/" + phone + "?text=" + message;
-
-</body>
-</html>
+<body>
 
 <header>🚀 SellGenius AI</header>
 
@@ -153,149 +84,433 @@ window.location.href = "https://wa.me/" + phone + "?text=" + message;
 
 <div class="hero">
 <h1>Welcome to SellGenius AI</h1>
-<p>Your smart assistant for growing your business and selling more.</p>
+<p>Your AI Selling Assistant</p>
+<p>Create advertisements, WhatsApp sales messages and marketing content for your business.</p>
 </div>
 
+<!-- ACCOUNT -->
+<div class="card">
+<h2>👤 Your Account</h2>
+<div id="accountStatus" class="status">Checking account...</div>
+
+<div id="authForms">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="signUp()">Create Account</button>
+<button onclick="signIn()">Login</button>
+<button class="secondary" onclick="resetPassword()">Forgot Password?</button>
+</div>
+
+<button id="logoutButton" class="secondary hidden" onclick="signOut()">Logout</button>
+<div id="authMessage" class="small"></div>
+</div>
+
+<!-- ADVERTISEMENT -->
 <div class="card">
 <h2>📢 Advertisement Generator</h2>
 <input id="product" placeholder="Product name">
 <textarea id="details" placeholder="Describe your product and its benefits"></textarea>
 <button onclick="generate('ad')">Generate Advertisement</button>
 <div id="adResult" class="result"></div>
-<button onclick="copyText('adResult')">Copy Advertisement</button>
-</div> <button onclick="copyText('desc-result')">📋 Copy Description</button>
+<button class="secondary" onclick="copyText('adResult')">Copy Advertisement</button>
+</div>
 
+<!-- WHATSAPP -->
 <div class="card">
 <h2>💬 WhatsApp Sales Message</h2>
 <input id="waProduct" placeholder="Product name">
 <textarea id="waDetails" placeholder="Enter product benefits"></textarea>
-<button onclick="generate('wa')">Generate WhatsApp Message</button>
+<button onclick="generate('whatsapp')">Generate WhatsApp Message</button>
 <div id="waResult" class="result"></div>
-<button onclick="copyText('waResult')">Copy Message</button>
+<button class="secondary" onclick="copyText('waResult')">Copy Message</button>
 </div>
 
+<!-- DESCRIPTION -->
 <div class="card">
 <h2>📝 Product Description</h2>
 <input id="descProduct" placeholder="Product name">
 <textarea id="descDetails" placeholder="Enter product features"></textarea>
-<button onclick="generate('desc')">Generate Description</button>
-<div id="descResult"
-<button onclick="copyText('desc-result')">
-📋 Copy Description
-</button> class="result"></div>
-<button onclick="copyText('descResult')">Copy Description</button>
+<button onclick="generate('description')">Generate Description</button>
+<div id="descResult" class="result"></div>
+<button class="secondary" onclick="copyText('descResult')">Copy Description</button>
 </div>
 
+<!-- SOCIAL -->
 <div class="card">
 <h2>📱 Social Media Caption</h2>
 <input id="socialProduct" placeholder="Product name">
 <textarea id="socialDetails" placeholder="Describe your product"></textarea>
-<button onclick="generate('social')">Generate Caption</button>
+<button onclick="generateSocial()">Generate Caption</button>
 <div id="socialResult" class="result"></div>
-<button onclick="copyText('socialResult')">Copy Caption</button>
+<button class="secondary" onclick="copyText('socialResult')">Copy Caption</button>
+<p class="small">Social captions are generated using the built-in caption template.</p>
+</div>
+
+<!-- PREMIUM -->
+<div class="card">
+<h2>⭐ SellGenius AI Premium</h2>
+<h3>₦2,500 / month</h3>
+<p>Upgrade your business marketing experience with SellGenius AI Premium.</p>
+<div id="premiumStatus" class="status">Sign in to manage Premium.</div>
+<button onclick="subscribe()">Subscribe to Premium</button>
+<button class="secondary" onclick="cancelSubscription()">Cancel Subscription</button>
+<p class="small">Payments are processed securely by Paystack. Cancellation requests stop future renewals; access may continue until the paid period ends.</p>
+</div>
+
+<!-- BUSINESS CONTACT -->
+<div class="card">
+<h2>📞 Business Contact</h2>
+<label>Business Name</label>
+<input id="businessName" placeholder="Enter your business name">
+
+<label>WhatsApp Number</label>
+<input id="businessPhone" type="tel" placeholder="2348012345678">
+
+<button onclick="orderOnWhatsApp()">Order on WhatsApp</button>
+<p class="small">Enter your number with country code, without the + sign.</p>
 </div>
 
 </div>
 
 <footer>
 <p>© 2026 SellGenius AI</p>
-<p>Helping businesses sell smarter.</p>
+<p>Your AI Selling Assistant</p>
 </footer>
 
 <script>
-function generate(type){
+const SUPABASE_URL = "https://vwilpvfqdefvufcmhkss.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VGjOVfzVibtDSIGS6F0JJg_dP8RN94I";
 
-let product,details,output,text;
+const WORKER_URL =
+"https://kelvin-sellgenius.oliseyenumkelvin42.workers.dev";
 
-if(type==="ad"){
-product=document.getElementById("product").value.trim();
-details=document.getElementById("details").value.trim();
-output="adResult";
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentSession = null;
+
+function message(id, text) {
+  document.getElementById(id).textContent = text;
 }
 
-if(type==="wa"){
-product=document.getElementById("waProduct").value.trim();
-details=document.getElementById("waDetails").value.trim();
-output="waResult";
-}
+async function refreshAccount() {
+  const {data, error} = await supabase.auth.getSession();
 
-if(type==="desc"){
-product=document.getElementById("descProduct").value.trim();
-details=document.getElementById("descDetails").value.trim();
-output="descResult";
-}
-
-if(type==="social"){
-product=document.getElementById("socialProduct").value.trim();
-details=document.getElementById("socialDetails").value.trim();
-output="socialResult";
-}
-
-if(!product||!details){
-alert("Please enter your product name and details.");
-return;
-}
-
-if(type==="ad"){
-text="🔥 SPECIAL OFFER! 🔥\n\nIntroducing "+product+"!\n\n"+details+"\n\nDon't miss out! Get yours today and enjoy quality and value.";
-}
-
-if(type==="wa"){
-text="Hello dear customer! 👋\n\nWe are excited to introduce our "+product+"!\n\n"+details+"\n\nInterested? Contact us today to place your order. ❤️";
-}
-
-if(type==="desc"){
-text=product+"\n\n"+details+"\n\nDiscover quality, value and convenience with "+product+". A great choice for customers looking for something special.";
-}
-
-if(type==="social"){
-text="✨ "+product+" ✨\n\n"+details+"\n\nGet yours today!\n\n#SellGenius #Shopping #Quality #Business";
-}
-
-document.getElementById(output).innerText=text;
-}
-
-function copyText(id){
-
-let text=document.getElementById(id).innerText;
-
-if(!text){
-alert("Generate content first.");
-return;
-}
-
-if(navigator.clipboard){
-navigator.clipboard.writeText(text)
-.then(()=>alert("Copied successfully!"))
-.catch(()=>alert("Please select and copy manually."));
-}else{
-alert("Please select and copy the text manually.");
-}
-}
-</script>
-<script>
-function copyText() {
-  const text =  <script>
-async function copyText(id) {
-  const element = document.getElementById(id);
-
-  if (!element) {
-    alert("Text not found!");
+  if (error) {
+    message("accountStatus", "Unable to check account.");
     return;
   }
 
-  const text = element.innerText;
+  currentSession = data.session;
+
+  if (currentSession) {
+    message(
+      "accountStatus",
+      "Signed in as " + currentSession.user.email
+    );
+    document.getElementById("authForms").classList.add("hidden");
+    document.getElementById("logoutButton").classList.remove("hidden");
+  } else {
+    message("accountStatus", "You are not signed in.");
+    document.getElementById("authForms").classList.remove("hidden");
+    document.getElementById("logoutButton").classList.add("hidden");
+  }
+}
+
+async function signUp() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || password.length < 6) {
+    message("authMessage", "Enter an email and a password of at least 6 characters.");
+    return;
+  }
+
+  const {data, error} = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  if (error) {
+    message("authMessage", error.message);
+    return;
+  }
+
+  if (data.session) {
+    currentSession = data.session;
+    await refreshAccount();
+    message("authMessage", "Your account has been created.");
+  } else {
+    message("authMessage", "Account created. Check your email to verify your account, then log in.");
+  }
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    message("authMessage", "Enter your email and password.");
+    return;
+  }
+
+  const {data, error} = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message("authMessage", error.message);
+    return;
+  }
+
+  currentSession = data.session;
+  await refreshAccount();
+  message("authMessage", "Login successful!");
+}
+
+async function signOut() {
+  const {error} = await supabase.auth.signOut();
+
+  if (error) {
+    message("authMessage", error.message);
+    return;
+  }
+
+  currentSession = null;
+  await refreshAccount();
+  message("authMessage", "You have logged out.");
+  message("premiumStatus", "Sign in to manage Premium.");
+}
+
+async function resetPassword() {
+  const email = document.getElementById("email").value.trim();
+
+  if (!email) {
+    message("authMessage", "Enter your email address first.");
+    return;
+  }
+
+  const {error} = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + window.location.pathname
+  });
+
+  message(
+    "authMessage",
+    error ? error.message : "Password reset link sent. Check your email."
+  );
+}
+
+async function getToken() {
+  const {data, error} = await supabase.auth.getSession();
+
+  if (error || !data.session) {
+    throw new Error("Please sign in first.");
+  }
+
+  currentSession = data.session;
+  return data.session.access_token;
+}
+
+async function workerRequest(path, body) {
+  const token = await getToken();
+
+  const response = await fetch(WORKER_URL + path, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify(body)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.error) {
+    throw new Error(result.error || "Request failed.");
+  }
+
+  return result;
+}
+
+async function generate(type) {
+  let product = "";
+  let description = "";
+  let output = "";
+
+  if (type === "ad") {
+    product = document.getElementById("product").value.trim();
+    description = document.getElementById("details").value.trim();
+    output = "adResult";
+  }
+
+  if (type === "whatsapp") {
+    product = document.getElementById("waProduct").value.trim();
+    description = document.getElementById("waDetails").value.trim();
+    output = "waResult";
+  }
+
+  if (type === "description") {
+    product = document.getElementById("descProduct").value.trim();
+    description = document.getElementById("descDetails").value.trim();
+    output = "descResult";
+  }
+
+  if (!product || !description) {
+    alert("Please enter your product name and details.");
+    return;
+  }
+
+  message(output, "Generating your content. Please wait...");
+
+  try {
+    const result = await workerRequest("/api/generate", {
+      product,
+      description,
+      type
+    });
+
+    message(output, result.content || "No content returned.");
+  } catch (error) {
+    message(output, "Error: " + error.message);
+  }
+}
+
+function generateSocial() {
+  const product = document.getElementById("socialProduct").value.trim();
+  const details = document.getElementById("socialDetails").value.trim();
+
+  if (!product || !details) {
+    alert("Please enter your product name and details.");
+    return;
+  }
+
+  const caption =
+    "✨ " + product + " ✨\n\n" +
+    details +
+    "\n\nInterested? Contact us today!\n\n" +
+    "#SellGeniusAI #Shopping #Business #Quality";
+
+  message("socialResult", caption);
+}
+
+async function copyText(id) {
+  const element = document.getElementById(id);
+  const text = element ? element.innerText.trim() : "";
+
+  if (!text) {
+    alert("Generate content first.");
+    return;
+  }
 
   try {
     await navigator.clipboard.writeText(text);
     alert("Copied successfully!");
   } catch (error) {
-    alert("Copy failed. Please try again.");
+    alert("Copy failed. Please select and copy manually.");
   }
 }
-</script>
+
+function orderOnWhatsApp() {
+  const phone = document.getElementById("businessPhone")
+    .value.replace(/\D/g, "");
+
+  const product =
+    document.getElementById("product").value.trim() || "your product";
+
+  if (!phone || phone.length < 10) {
+    alert("Enter a valid WhatsApp number with country code.");
+    return;
+  }
+
+  const text = encodeURIComponent(
+    "Hello, I'm interested in buying " + product + ". Is it available?"
+  );
+
+  window.open(
+    "https://wa.me/" + phone + "?text=" + text,
+    "_blank"
+  );
+}
+
+async function subscribe() {
+  try {
+    const result = await workerRequest(
+      "/api/initialize-payment",
+      {
+        callback_url: window.location.origin + window.location.pathname
+      }
+    );
+
+    if (!result.authorization_url) {
+      throw new Error("Paystack payment link was not returned.");
+    }
+
+    window.location.href = result.authorization_url;
+
+  } catch (error) {
+    alert(error.message);
   }
 }
+
+async function verifyReturnedPayment() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference");
+
+  if (!reference) return;
+
+  message("premiumStatus", "Checking your payment...");
+
+  try {
+    const result = await workerRequest(
+      "/api/verify-payment",
+      {reference}
+    );
+
+    message(
+      "premiumStatus",
+      result.message || "Premium payment recorded."
+    );
+
+  } catch (error) {
+    message("premiumStatus", "Payment verification: " + error.message);
+  }
+
+  window.history.replaceState(
+    {},
+    document.title,
+    window.location.pathname
+  );
+}
+
+async function cancelSubscription() {
+  if (!confirm("Are you sure you want to cancel future Premium renewals?")) {
+    return;
+  }
+
+  try {
+    const result = await workerRequest(
+      "/api/cancel-subscription",
+      {}
+    );
+
+    alert(result.message || "Cancellation request submitted.");
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+supabase.auth.onAuthStateChange((event, session) => {
+  currentSession = session;
+  refreshAccount();
+});
+
+refreshAccount().then(verifyReturnedPayment);
 </script>
+
 </body>
 </html>
